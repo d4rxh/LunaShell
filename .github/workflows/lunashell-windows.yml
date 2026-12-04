@@ -37,6 +37,9 @@ jobs:
         env:
           ARCH: x64
 
+      - name: Download VC++ Redistributable
+        run: Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile "build\vc_redist.exe"
+
       - name: Build Windows installer & portable
         run: node scripts/build-windows.mjs
         env:
