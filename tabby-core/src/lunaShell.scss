@@ -1,0 +1,291 @@
+// LunaShell — Aesthetic Wired / Hyprland / Lain Styling
+
+app-root.luna-preset-rose-noir {
+    --luna-bg: #08080b;
+    --luna-surface: rgba(10, 10, 14, 0.84);
+    --luna-accent: #d48ca0;
+    --luna-accent-fg: #08080b;
+    --luna-accent-glow: rgba(212, 140, 160, 0.25);
+    --luna-border: #b06b7e;
+    --luna-border-dim: rgba(176, 107, 126, 0.38);
+    --luna-fg: #e8dce0;
+}
+
+app-root.luna-preset-monochrome {
+    --luna-bg: #000000;
+    --luna-surface: rgba(4, 4, 4, 0.88);
+    --luna-accent: #ffffff;
+    --luna-accent-fg: #000000;
+    --luna-accent-glow: rgba(255, 255, 255, 0.2);
+    --luna-border: #ffffff;
+    --luna-border-dim: rgba(255, 255, 255, 0.32);
+    --luna-fg: #f2f2f2;
+}
+
+app-root.luna-preset-wired-green {
+    --luna-bg: #040806;
+    --luna-surface: rgba(4, 10, 7, 0.86);
+    --luna-accent: #39ff88;
+    --luna-accent-fg: #040806;
+    --luna-accent-glow: rgba(57, 255, 136, 0.25);
+    --luna-border: #26b862;
+    --luna-border-dim: rgba(38, 184, 98, 0.38);
+    --luna-fg: #c8ffe0;
+}
+
+app-root.luna-preset-rose-noir,
+app-root.luna-preset-monochrome,
+app-root.luna-preset-wired-green {
+    --tabs-height: 32px !important;
+    background: var(--luna-bg) !important;
+
+    .main.content > .tab-bar {
+        background: var(--luna-bg) !important;
+        border-bottom: 1px solid var(--luna-border-dim);
+        font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+        font-size: 11.5px;
+        padding: 0 4px;
+        align-items: center;
+
+        .tabs {
+            gap: 3px;
+            align-items: center;
+            padding: 3px 0;
+
+            tab-header {
+                height: 24px !important;
+                min-width: 34px;
+                padding: 0 8px !important;
+                border-radius: 0 !important;
+                border: 1px solid var(--luna-border-dim) !important;
+                background: transparent !important;
+                color: var(--luna-fg) !important;
+                opacity: 0.72;
+                transition: 0.15s all ease-out;
+
+                .index {
+                    width: auto !important;
+                    min-width: 14px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    opacity: 0.9 !important;
+                    color: inherit !important;
+                    border-radius: 0 !important;
+                }
+
+                .name {
+                    font-size: 11px;
+                    margin-left: 6px !important;
+                }
+
+                .current-tab-indicator {
+                    display: none;
+                }
+
+                &:hover {
+                    opacity: 1;
+                    border-color: var(--luna-border) !important;
+                }
+
+                &.active {
+                    opacity: 1;
+                    background: var(--luna-accent) !important;
+                    color: var(--luna-accent-fg) !important;
+                    border-color: var(--luna-accent) !important;
+                    font-weight: 700;
+
+                    .index,
+                    .name,
+                    button {
+                        color: var(--luna-accent-fg) !important;
+                    }
+                }
+            }
+        }
+
+        .btn-tab-bar {
+            height: 24px !important;
+            line-height: 24px !important;
+            padding: 0 8px !important;
+            color: var(--luna-fg) !important;
+            border: 1px solid transparent;
+
+            &:hover {
+                border-color: var(--luna-border-dim);
+                background: rgba(255, 255, 255, 0.05) !important;
+            }
+        }
+
+        .btn-space {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    .luna-waybar-center {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        -webkit-app-region: no-drag;
+        pointer-events: auto;
+    }
+
+    .luna-waybar-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 9px;
+        border: 1px solid var(--luna-border-dim);
+        background: var(--luna-surface);
+        color: var(--luna-fg);
+        font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &.luna-clock {
+            background: var(--luna-accent);
+            color: var(--luna-accent-fg);
+            border-color: var(--luna-accent);
+            font-weight: 700;
+        }
+    }
+
+    .luna-waybar-stats {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-right: 6px;
+        font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+        font-size: 10.5px;
+    }
+
+    .luna-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 7px;
+        border: 1px solid var(--luna-border-dim);
+        background: var(--luna-surface);
+        color: var(--luna-accent);
+        white-space: nowrap;
+
+        &.luna-preset-pill {
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            background: transparent;
+            transition: 0.15s all ease-out;
+
+            &:hover {
+                background: var(--luna-accent);
+                color: var(--luna-accent-fg);
+                border-color: var(--luna-accent);
+            }
+        }
+    }
+
+    // Content & Wallpaper / CRT Layer
+    .main.content > .content {
+        position: relative;
+        background: var(--luna-bg);
+    }
+
+    .luna-wallpaper-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-repeat: no-repeat;
+        background-position: bottom right;
+        background-size: cover;
+        // Subtle wired dot-matrix fallback texture when no custom image is set
+        background-image: radial-gradient(var(--luna-border-dim) 1px, transparent 1px);
+        background-size: 18px 18px;
+    }
+
+    .luna-corner-art {
+        position: absolute;
+        right: 28px;
+        bottom: 18px;
+        width: 240px;
+        height: 240px;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.22;
+        background-repeat: no-repeat;
+        background-position: bottom right;
+        background-size: contain;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3Cpattern id='dither' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23ffffff' fill-opacity='0.45'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23ffffff' fill-opacity='0.2'/%3E%3C/pattern%3E%3C/defs%3E%3Ccircle cx='125' cy='115' r='82' fill='url(%23dither)'/%3E%3Ccircle cx='152' cy='92' r='68' fill='%23000000'/%3E%3Cpath d='M18 190 H90 L110 170 H195 M40 212 H150 L168 196 H222' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='195' cy='170' r='3' fill='%23ffffff' fill-opacity='0.6'/%3E%3Ccircle cx='222' cy='196' r='3' fill='%23ffffff' fill-opacity='0.6'/%3E%3C/svg%3E");
+    }
+
+    .luna-kanji-watermark {
+        display: none;
+    }
+
+    &.luna-kanji-enabled .luna-kanji-watermark {
+        display: block;
+        position: absolute;
+        right: 12px;
+        top: 22px;
+        z-index: 2;
+        pointer-events: none;
+        writing-mode: vertical-rl;
+        font-family: "Yu Gothic", "Meiryo", "MS Gothic", sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        color: var(--luna-accent);
+        opacity: 0.28;
+        text-shadow: 0 0 10px var(--luna-accent-glow);
+        user-select: none;
+    }
+
+    &.luna-kanji-enabled .luna-vignette-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 998;
+        pointer-events: none;
+        background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+    }
+
+    &.luna-scanlines .luna-crt-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 999;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0) 0px,
+            rgba(0, 0, 0, 0) 2px,
+            rgba(0, 0, 0, 0.16) 3px,
+            rgba(0, 0, 0, 0.16) 4px
+        );
+        opacity: 0.55;
+    }
+
+    tab-body.content-tab {
+        position: relative;
+        z-index: 1;
+        background: transparent !important;
+        padding: 8px;
+    }
+
+    // Hyprland-style tiling pane borders and gaps
+    split-tab > .child {
+        background: var(--luna-surface) !important;
+        border: 1px solid var(--luna-border-dim);
+        opacity: 0.86;
+        box-sizing: border-box;
+
+        &.focused {
+            opacity: 1;
+            border-color: var(--luna-border);
+            box-shadow: 0 0 12px var(--luna-accent-glow);
+        }
+    }
+}

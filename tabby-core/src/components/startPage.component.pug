@@ -1,0 +1,27 @@
+.luna-start-wrapper.mt-auto.mb-auto
+    .luna-fastfetch-box
+        .luna-fastfetch-grid
+            pre.luna-ascii {{lunaAscii}}
+            .luna-sysinfo
+                .luna-sys-header {{sysHeader}}
+                .luna-sys-divider ─────────────────────────
+                .luna-sys-row(*ngFor='let row of sysRows')
+                    span.luna-sys-label {{row.label}}
+                    span.luna-sys-value {{row.value}}
+                .luna-palette
+                    span.luna-swatch(*ngFor='let c of paletteColors', [style.background]='c')
+
+        .luna-actions
+            button.luna-action-btn(
+                *ngFor='let command of commands; trackBy: buttonsTrackBy',
+                (click)='command.run()'
+            )
+                span.luna-action-icon([innerHTML]='sanitizeIcon(command.icon)')
+                span {{command.label}}
+
+footer.d-flex.align-items-center
+    span.luna-footer-tag WIRED // LUNASHELL
+    .ms-auto.form-control-static.selectable.no-drag(
+        translate='Version: {version}',
+        [translateParams]='{ version: this.homeBase.appVersion }'
+    )
