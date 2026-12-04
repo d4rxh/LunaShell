@@ -62,7 +62,7 @@ function makeTabAnimation (dimension: string, size: number) {
         trigger('animateTab', makeTabAnimation('width', 200)),
     ],
 })
-export class AppRootComponent {
+export class AppRootComponent implements OnDestroy {
     Platform = Platform
     @Input() ready = false
     @Input() leftToolbarButtons: Command[]
