@@ -5,6 +5,7 @@ import { Injectable } from '@angular/core'
 import { HostAppService, Platform, isWindowsBuild, WIN_BUILD_WSL_EXE_DISTRO_FLAG, WIN_BUILD_WSL_EXE_CD_FLAG } from 'lunashell-core'
 
 import { ShellProvider, Shell } from 'lunashell-local'
+import { safeRegistryCall } from './windowsBase'
 
 /* eslint-disable block-scoped-var */
 
@@ -63,7 +64,7 @@ export class WSLShellProvider extends ShellProvider {
             return []
         }
         const lxssPath = 'Software\\Microsoft\\Windows\\CurrentVersion\\Lxss'
-        const lxss = wnr.getRegistryKey(wnr.HK.CU, lxssPath)
+        const lxss = safeRegistryCall<any>(() => wnr.getRegistryKey(wnr.HK.CU, lxssPath), null)
         const shells: Shell[] = []
 
         // WSL only honors `--cd` for Linux-style paths (e.g. `~`) starting with this build.
@@ -71,9 +72,12 @@ export class WSLShellProvider extends ShellProvider {
         // https://github.com/microsoft/terminal/blob/main/src/cascadia/TerminalSettingsModel/WslDistroGenerator.cpp
         const homeDirArgs = isWindowsBuild(WIN_BUILD_WSL_EXE_CD_FLAG) ? ['--cd', '~'] : undefined
 
-        if (lxss?.DefaultDistribution) {
-            const defaultDistKey = wnr.getRegistryKey(wnr.HK.CU, lxssPath + '\\' + String(lxss.DefaultDistribution.value))
-            if (defaultDistKey?.DistributionName) {
+        if (lxss?.DefaultDistribution?.value) {
+            const defaultDistKey = safeRegistryCall<any>(
+                () => wnr.getRegistryKey(wnr.HK.CU, lxssPath + '\\' + String(lxss.DefaultDistribution.value)),
+                null,
+            )
+            if (defaultDistKey?.DistributionName?.value) {
                 const name = defaultDistKey.DistributionName.value
                 const shell: Shell = {
                     id: 'wsl',
@@ -110,9 +114,16 @@ export class WSLShellProvider extends ShellProvider {
                 return []
             }
         }
-        for (const child of wnr.listRegistrySubkeys(wnr.HK.CU, lxssPath) as string[]) {
-            const childKey = wnr.getRegistryKey(wnr.HK.CU, lxssPath + '\\' + child)
-            if (!childKey.DistributionName || !childKey.BasePath) {
+        const subkeys = safeRegistryCall<string[]>(() => wnr.listRegistrySubkeys(wnr.HK.CU, lxssPath), [])
+        if (!Array.isArray(subkeys)) {
+            return shells
+        }
+        for (const child of subkeys) {
+            const childKey = safeRegistryCall<any>(
+                () => wnr.getRegistryKey(wnr.HK.CU, lxssPath + '\\' + child),
+                null,
+            )
+            if (!childKey?.DistributionName?.value || !childKey?.BasePath?.value) {
                 continue
             }
             const name = childKey.DistributionName.value

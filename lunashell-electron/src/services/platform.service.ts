@@ -10,6 +10,7 @@ import { ElectronService } from '../services/electron.service'
 import { ElectronHostWindow } from './hostWindow.service'
 import { ShellIntegrationService } from './shellIntegration.service'
 import { ElectronHostAppService } from './hostApp.service'
+import { safeRegistryCall } from '../shells/windowsBase'
 import { configPath } from '../../../app/lib/config'
 const fontManager = require('fontmanager-redux') // eslint-disable-line
 
@@ -113,7 +114,7 @@ export class ElectronPlatformService extends PlatformService {
         if (!wnr?.getRegistryKey) {
             return null
         }
-        const key = wnr.getRegistryKey(wnr.HK.CR, 'WinSCP.Url\\DefaultIcon')
+        const key = safeRegistryCall(() => wnr.getRegistryKey(wnr.HK.CR, 'WinSCP.Url\\DefaultIcon'), null as any)
         if (key?.['']) {
             let detectedPath = key[''].value?.split(',')[0]
             detectedPath = detectedPath?.substring(1, detectedPath.length - 1)

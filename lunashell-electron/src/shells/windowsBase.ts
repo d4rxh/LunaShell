@@ -5,6 +5,14 @@ import { ConfigService, HostAppService } from 'lunashell-core'
 
 import { ShellProvider } from 'lunashell-local'
 
+export function safeRegistryCall<T> (fn: () => T, fallback: T): T {
+    try {
+        return fn()
+    } catch {
+        return fallback
+    }
+}
+
 export abstract class WindowsBaseShellProvider extends ShellProvider {
     constructor (
         protected hostApp: HostAppService,
@@ -40,7 +48,7 @@ export abstract class WindowsBaseShellProvider extends ShellProvider {
      * Windows App Execution Aliases can fail fs.stat even when runnable.
      * Listing the parent directory avoids resolving their reparse targets.
      */
-    private async fileExists (filePath: string): Promise<boolean> {
+    protected async fileExists (filePath: string): Promise<boolean> {
         try {
             await fs.stat(filePath)
             return true

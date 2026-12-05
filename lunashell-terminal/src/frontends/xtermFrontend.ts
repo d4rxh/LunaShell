@@ -880,13 +880,23 @@ export class XTermFrontend extends Frontend {
         }
     }
 
-    private attachWebGLAddon (): void {
-        const addon = new WebglAddon()
-        // xterm fires this when the GPU drops the canvas context (driver reset,
-        // backgrounded app, too many live contexts).
-        addon.onContextLoss(() => this.onWebGLContextLoss())
-        this.xterm.loadAddon(addon)
-        this.webGLAddon = addon
+    private attachWebGLAddon (): boolean {
+        let addon: WebglAddon|undefined
+        try {
+            addon = new WebglAddon()
+            // xterm fires this when the GPU drops the canvas context (driver reset,
+            // backgrounded app, too many live contexts).
+            addon.onContextLoss(() => this.onWebGLContextLoss())
+            this.xterm.loadAddon(addon)
+            this.webGLAddon = addon
+            return true
+        } catch (err) {
+            console.warn('WebGL addon unavailable, falling back to DOM renderer:', err)
+            disposeWebglAddon(addon)
+            this.webGLAddon = undefined
+            this.enableWebGL = false
+            return false
+        }
     }
 
     private onWebGLContextLoss (): void {

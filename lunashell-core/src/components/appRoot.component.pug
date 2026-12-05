@@ -54,7 +54,7 @@ title-bar(
                 )
                     button.btn.btn-secondary.btn-tab-bar(
                         [ngbTooltip]='button.label',
-                        (click)='button.run && button.run()',
+                        (click)='runToolbarButton(button)',
                         [fastHtmlBind]='button.icon'
                     )
 
@@ -98,7 +98,7 @@ title-bar(
                 )
                     button.btn.btn-secondary.btn-tab-bar(
                         [ngbTooltip]='button.label',
-                        (click)='button.run && button.run()',
+                        (click)='runToolbarButton(button)',
                         [fastHtmlBind]='button.icon'
                     )
 

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 import { HostAppService, ConfigService, Platform } from 'lunashell-core'
 
 import { Shell } from 'lunashell-local'
-import { WindowsBaseShellProvider } from './windowsBase'
+import { WindowsBaseShellProvider, safeRegistryCall } from './windowsBase'
 
 /* eslint-disable block-scoped-var */
 
@@ -27,8 +27,8 @@ export class PowerShellCoreShellProvider extends WindowsBaseShellProvider {
         }
 
         const pwshPath =
-            wnr?.getRegistryValue(wnr.HK.LM, 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\pwsh.exe', '') ||
-            wnr?.getRegistryValue(wnr.HK.CU, 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\pwsh.exe', '') ||
+            safeRegistryCall<string|null>(() => wnr?.getRegistryValue(wnr.HK.LM, 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\pwsh.exe', ''), null) ||
+            safeRegistryCall<string|null>(() => wnr?.getRegistryValue(wnr.HK.CU, 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\pwsh.exe', ''), null) ||
             await this.findExecutable([
                 `${process.env.USERPROFILE}\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe`,
                 `${process.env.ProgramFiles}\\PowerShell\\7\\pwsh.exe`,

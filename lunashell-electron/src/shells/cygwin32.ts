@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core'
 import { HostAppService, Platform } from 'lunashell-core'
 
 import { ShellProvider, Shell } from 'lunashell-local'
+import { safeRegistryCall } from './windowsBase'
 
 /* eslint-disable block-scoped-var */
 
@@ -24,7 +25,10 @@ export class Cygwin32ShellProvider extends ShellProvider {
             return []
         }
 
-        const cygwinPath = wnr.getRegistryValue(wnr.HK.LM, 'Software\\WOW6432Node\\Cygwin\\setup', 'rootdir')
+        const cygwinPath = safeRegistryCall<string|null>(
+            () => wnr.getRegistryValue(wnr.HK.LM, 'Software\\WOW6432Node\\Cygwin\\setup', 'rootdir'),
+            null,
+        )
 
         if (!cygwinPath) {
             return []

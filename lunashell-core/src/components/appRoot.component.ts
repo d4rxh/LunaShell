@@ -13,6 +13,7 @@ import { ConfigService } from '../services/config.service'
 import { ThemesService } from '../services/themes.service'
 import { UpdaterService } from '../services/updater.service'
 import { CommandService } from '../services/commands.service'
+import { NotificationsService } from '../services/notifications.service'
 
 import { BaseTabComponent } from './baseTab.component'
 import { SafeModeModalComponent } from './safeModeModal.component'
@@ -97,6 +98,7 @@ export class AppRootComponent implements OnDestroy {
         ngbModal: NgbModal,
         _themes: ThemesService,
         private domSanitizer: DomSanitizer,
+        private notifications: NotificationsService,
     ) {
         // document.querySelector('app-root')?.remove()
         this.logger = log.create('main')
@@ -348,6 +350,15 @@ export class AppRootComponent implements OnDestroy {
             this.lastCpuInfo = { idle, total }
         } catch {
             // Web runtime fallback
+        }
+    }
+
+    async runToolbarButton (button: Command): Promise<void> {
+        try {
+            await button.run?.()
+        } catch (err) {
+            this.logger.error('Toolbar command failed:', button.id, err)
+            this.notifications.error('Command failed', String((err as any)?.message ?? err))
         }
     }
 

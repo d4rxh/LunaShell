@@ -18,13 +18,28 @@ export class TerminalService {
         this.logger = log.create('terminal')
     }
 
+    private getFallbackProfile (): PartialProfile<LocalProfile> {
+        const isWindows = process.platform === 'win32'
+        return {
+            id: 'local:fallback',
+            type: 'local',
+            name: isWindows ? 'Command Prompt' : 'Shell',
+            options: {
+                command: isWindows ? process.env.COMSPEC || 'cmd.exe' : process.env.SHELL || '/bin/sh',
+            },
+            isBuiltin: true,
+        }
+    }
+
     async getDefaultProfile (): Promise<PartialProfile<LocalProfile>> {
         const profiles = await this.profilesService.getProfiles()
         let profile = profiles.find(x => x.id === this.config.store.terminal.profile)
         if (!profile) {
-            profile = profiles.filter(x => x.type === 'local' && x.isBuiltin)[0]
+            profile = profiles.find(x => x.type === 'local' && x.id === 'local:default')
+                ?? profiles.find(x => x.type === 'local' && x.isBuiltin)
+                ?? profiles.find(x => x.type === 'local')
         }
-        return profile
+        return (profile as PartialProfile<LocalProfile>|undefined) ?? this.getFallbackProfile()
     }
 
     /**
@@ -38,7 +53,7 @@ export class TerminalService {
 
         const fullProfile = this.profilesService.getConfigProxyForProfile(profile)
 
-        cwd = resolveGuestCWD(cwd ?? fullProfile.options.cwd, fullProfile.options.fsBase)
+        cwd = resolveGuestCWD(cwd ?? fullProfile.options?.cwd, fullProfile.options?.fsBase)
 
         if (cwd && !isDirectorySync(cwd)) {
             console.warn('Ignoring invalid CWD:', cwd)
@@ -49,7 +64,7 @@ export class TerminalService {
         const options = {
             ...fullProfile.options,
             // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-            pauseAfterExit: fullProfile.options.pauseAfterExit || pause,
+            pauseAfterExit: fullProfile.options?.pauseAfterExit || pause,
             cwd: cwd ?? undefined,
         }
 

@@ -10,9 +10,14 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
 
 const electronInfo = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../node_modules/electron/package.json')))
 
-export let version = childProcess.execSync('git describe --tags', { encoding:'utf-8' })
-version = version.substring(1).trim()
-version = version.replace('-', '-c')
+let rawVersion = '1.0.0'
+try {
+    rawVersion = childProcess.execSync('git describe --tags', { encoding:'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).substring(1).trim()
+} catch {
+    const appPkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../app/package.json'), 'utf-8'))
+    rawVersion = appPkg.version || '1.0.0'
+}
+export let version = rawVersion.replace('-', '-c')
 
 if (version.includes('-c')) {
     version = semver.inc(version, 'prepatch').replace('-0', `-nightly.${process.env.REV ?? 0}`)

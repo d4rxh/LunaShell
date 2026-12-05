@@ -92,9 +92,10 @@ export class CommandService {
                 if (command.run) {
                     const run = command.run
                     command.run = async () => {
-                        // Serialize execution
-                        this.lastCommand = this.lastCommand.finally(run)
-                        await this.lastCommand
+                        // Serialize execution without letting an earlier failure poison later commands
+                        const next = this.lastCommand.catch(() => undefined).then(run)
+                        this.lastCommand = next
+                        await next
                     }
                 }
                 return command
@@ -135,11 +136,16 @@ export class CommandService {
         const find = async (providers: CommandProvider[]): Promise<Command|undefined> => {
             const found = await Promise.all(contexts.map(async context => {
                 const matches = await Promise.all(providers.map(async provider => {
-                    const command = (await provider.provide(context)).find(x => x.hotkey === hotkey)
-                    if (command) {
-                        this.hotkeyProviders.set(hotkey, (this.hotkeyProviders.get(hotkey) ?? new Set()).add(provider))
+                    try {
+                        const command = (await provider.provide(context)).find(x => x.hotkey === hotkey)
+                        if (command) {
+                            this.hotkeyProviders.set(hotkey, (this.hotkeyProviders.get(hotkey) ?? new Set()).add(provider))
+                        }
+                        return command
+                    } catch (err) {
+                        console.error('Hotkey CommandProvider failed:', provider.constructor?.name, err)
+                        return undefined
                     }
-                    return command
                 }))
                 return matches.find(x => x)
             }))

@@ -91,7 +91,7 @@ export class OpenPathCLIHandler extends CLIHandler {
 
         const profile = await this.terminal.getDefaultProfile()
 
-        if (opAsPath && (await fs.lstat(opAsPath)).isDirectory()) {
+        if (opAsPath && await fs.exists(opAsPath) && (await fs.lstat(opAsPath)).isDirectory()) {
             this.terminal.openTab(profile, opAsPath)
             this.hostWindow.bringToFront()
             return true
@@ -105,7 +105,7 @@ export class OpenPathCLIHandler extends CLIHandler {
                 this.hostWindow.bringToFront()
                 return true
             } else if (opAsPath.endsWith('.bat')) {
-                const psProfile = (await this.profiles.getProfiles()).find(x => x.id === 'cmd')
+                const psProfile = (await this.profiles.getProfiles()).find(x => x.id === 'cmd' || x.id === 'local:cmd')
                 if (psProfile) {
                     psProfile.options!.pauseAfterExit = true
                     psProfile.options?.args?.push(opAsPath)
@@ -114,7 +114,7 @@ export class OpenPathCLIHandler extends CLIHandler {
                     return true
                 }
             } else if (opAsPath.endsWith('.ps1')) {
-                const cmdProfile = (await this.profiles.getProfiles()).find(x => x.id === 'powershell')
+                const cmdProfile = (await this.profiles.getProfiles()).find(x => x.id === 'powershell' || x.id === 'local:powershell')
                 if (cmdProfile) {
                     cmdProfile.options!.pauseAfterExit = true
                     cmdProfile.options?.args?.push(opAsPath)

@@ -53,15 +53,19 @@ export class LocalProfilesService extends ProfileProvider<LocalProfile> {
         profile = deepClone({ ...profile })
 
         if (!profile.options.cwd) {
-            if (this.app.activeTab instanceof TerminalTabComponent && this.app.activeTab.session) {
-                profile.options.cwd = await this.app.activeTab.session.getWorkingDirectory() ?? null
-            }
-            if (this.app.activeTab instanceof SplitTabComponent) {
-                const focusedTab = this.app.activeTab.getFocusedTab()
-
-                if (focusedTab instanceof TerminalTabComponent && focusedTab.session) {
-                    profile.options.cwd = await focusedTab.session.getWorkingDirectory() ?? null
+            try {
+                if (this.app.activeTab instanceof TerminalTabComponent && this.app.activeTab.session) {
+                    profile.options.cwd = await this.app.activeTab.session.getWorkingDirectory() ?? null
                 }
+                if (this.app.activeTab instanceof SplitTabComponent) {
+                    const focusedTab = this.app.activeTab.getFocusedTab()
+
+                    if (focusedTab instanceof TerminalTabComponent && focusedTab.session) {
+                        profile.options.cwd = await focusedTab.session.getWorkingDirectory() ?? null
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not read active tab working directory:', err)
             }
         }
 
@@ -74,7 +78,14 @@ export class LocalProfilesService extends ProfileProvider<LocalProfile> {
     }
 
     async getShells (): Promise<Shell[]> {
-        const shellLists = await Promise.all(this.config.enabledServices(this.shellProviders).map(x => x.provide()))
+        const shellLists = await Promise.all(
+            this.config.enabledServices(this.shellProviders).map(provider =>
+                provider.provide().catch(err => {
+                    console.error('ShellProvider failed:', provider.constructor?.name, err)
+                    return [] as Shell[]
+                }),
+            ),
+        )
         return shellLists.reduce((a, b) => a.concat(b), [])
     }
 

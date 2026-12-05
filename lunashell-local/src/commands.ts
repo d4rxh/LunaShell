@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Inject, Injectable, Optional } from '@angular/core'
 
-import { CommandProvider, Command, CommandLocation, TranslateService, CommandContext, ProfilesService, HostAppService } from 'lunashell-core'
+import { CommandProvider, Command, CommandLocation, TranslateService, CommandContext, ProfilesService, HostAppService, NotificationsService } from 'lunashell-core'
 
 import { TerminalTabComponent } from './components/terminalTab.component'
 import { TerminalService } from './services/terminal.service'
@@ -15,6 +15,7 @@ export class LocalCommandProvider extends CommandProvider {
         private profilesService: ProfilesService,
         private translate: TranslateService,
         private hostApp: HostAppService,
+        private notifications: NotificationsService,
         @Optional() @Inject(UACService) private uac: UACService|undefined,
     ) {
         super()
@@ -64,7 +65,11 @@ export class LocalCommandProvider extends CommandProvider {
                 run: async () => {
                     let workingDirectory = profile.options.cwd
                     if (!workingDirectory && context.tab instanceof TerminalTabComponent) {
-                        workingDirectory = await context.tab.session?.getWorkingDirectory() ?? null
+                        try {
+                            workingDirectory = await context.tab.session?.getWorkingDirectory() ?? null
+                        } catch {
+                            workingDirectory = null
+                        }
                     }
                     await this.terminal.openTab(profile, workingDirectory)
                 },
@@ -89,7 +94,7 @@ export class LocalCommandProvider extends CommandProvider {
                     fullLabel: this.translate.instant('New admin tab with profile: {profile}', { profile: profile.name }),
                     locations: [CommandLocation.TabBodyMenu, CommandLocation.TabHeaderMenu],
                     run: async () => {
-                        this.profilesService.openNewTabForProfile({
+                        await this.profilesService.openNewTabForProfile({
                             ...profile,
                             options: {
                                 ...profile.options,
@@ -109,7 +114,7 @@ export class LocalCommandProvider extends CommandProvider {
                     locations: [CommandLocation.TabHeaderMenu],
                     weight: 14,
                     run: async () => {
-                        this.profilesService.openNewTabForProfile({
+                        await this.profilesService.openNewTabForProfile({
                             ...terminalTab.profile,
                             options: {
                                 ...terminalTab.profile.options,
@@ -124,11 +129,19 @@ export class LocalCommandProvider extends CommandProvider {
         return commands
     }
 
-    runOpenTab (context: CommandContext) {
-        if (context.tab && context.tab instanceof TerminalTabComponent) {
-            this.profilesService.openNewTabForProfile(context.tab.profile)
-        } else {
-            this.terminal.openTab()
+    async runOpenTab (context: CommandContext): Promise<void> {
+        try {
+            if (context.tab && context.tab instanceof TerminalTabComponent) {
+                await this.profilesService.openNewTabForProfile(context.tab.profile)
+            } else {
+                await this.terminal.openTab()
+            }
+        } catch (err) {
+            console.error('Failed to open terminal tab:', err)
+            this.notifications.error(
+                this.translate.instant('Could not open terminal'),
+                String((err as any)?.message ?? err),
+            )
         }
     }
 }

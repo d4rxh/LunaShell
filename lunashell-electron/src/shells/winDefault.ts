@@ -32,7 +32,14 @@ export class WindowsDefaultShellProvider extends ShellProvider {
             return []
         }
         // Figure out a sensible default
-        const shellLists = await Promise.all(this.providers.map(x => x.provide()))
+        const shellLists = await Promise.all(
+            this.providers.map(provider =>
+                provider.provide().catch(err => {
+                    console.error('Default shell provider failed:', provider.constructor?.name, err)
+                    return [] as Shell[]
+                }),
+            ),
+        )
         for (const list of shellLists) {
             if (list.length) {
                 const shell = list[list.length - 1]
