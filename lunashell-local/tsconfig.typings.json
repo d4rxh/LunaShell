@@ -7,7 +7,7 @@
     "declaration": true,
     "declarationDir": "./typings",
     "paths": {
-      "lunashell-*": ["../../tabby-*"],
+      "lunashell-*": ["../../lunashell-*"],
       "*": [
         "../../app/node_modules/*"
       ]

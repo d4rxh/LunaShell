@@ -33,7 +33,7 @@
         "../../app/node_modules/*",
         "./app/node_modules/*"
       ],
-      "lunashell-*": ["../../tabby-*/src"],
+      "lunashell-*": ["../../lunashell-*/src"],
     }
   },
   "typeAcquisition": {
