@@ -166,7 +166,7 @@ export default options => {
             /^@angular(?!\/common\/locales)/,
             /^@ng-bootstrap/,
             /^rxjs/,
-            /^tabby-/,
+            /^(lunashell|tabby)-/,
             ...options.externals || [],
         ],
         plugins: [
