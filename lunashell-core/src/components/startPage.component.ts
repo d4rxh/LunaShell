@@ -23,18 +23,6 @@ export class StartPageComponent {
     sysHeader = 'luna@wired'
     sysRows: FastfetchRow[] = []
     paletteColors = ['#08080b', '#d48ca0', '#50fa7b', '#f1fa8c', '#8be9fd', '#bd93f9', '#ff79c6', '#f2f2f2']
-    lunaAscii = [
-        '       _..._       ',
-        '     .:::::::.     ',
-        '    :::::::::::    ',
-        '   :::::::::::::   ',
-        '   :::::   :::::   ',
-        '   ::::     ::::   ',
-        '    ::::. .::::    ',
-        '     \':::::::\'     ',
-        '       \':::\'       ',
-        '   L U N A S H E L L',
-    ].join('\n')
 
     constructor (
         private domSanitizer: DomSanitizer,

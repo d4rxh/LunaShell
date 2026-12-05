@@ -173,6 +173,10 @@ export class AppRootComponent implements OnDestroy {
         this.config.ready$.toPromise().then(() => {
             this.ready = true
             this.app.emitReady()
+            setTimeout(async () => {
+                this.leftToolbarButtons = await this.getToolbarButtons(false)
+                this.rightToolbarButtons = await this.getToolbarButtons(true)
+            }, 300)
         })
 
         // While the window is being dragged, suppress the split-pane layout

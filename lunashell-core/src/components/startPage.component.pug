@@ -1,7 +1,13 @@
 .luna-start-wrapper.mt-auto.mb-auto
     .luna-fastfetch-box
         .luna-fastfetch-grid
-            pre.luna-ascii {{lunaAscii}}
+            .luna-emblem
+                svg(viewBox='0 0 120 120', width='96', height='96')
+                    rect(x='4', y='4', width='112', height='112', fill='#08080b', stroke='currentColor', stroke-width='2')
+                    path(d='M64 26c-18 0-33 15-33 33s15 33 33 33c7 0 14-2 19-6-11 2-22-6-26-17-4-14 2-29 14-35 4-2 9-3 13-2-6-4-13-6-20-6z', fill='#f2f2f2')
+                    polyline(points='62,48 74,58 62,68', fill='none', stroke='currentColor', stroke-width='5', stroke-linecap='square')
+                    line(x1='78', y1='70', x2='92', y2='70', stroke='currentColor', stroke-width='5', stroke-linecap='square')
+                .luna-emblem-label LUNASHELL
             .luna-sysinfo
                 .luna-sys-header {{sysHeader}}
                 .luna-sys-divider ─────────────────────────
@@ -11,8 +17,9 @@
                 .luna-palette
                     span.luna-swatch(*ngFor='let c of paletteColors', [style.background]='c')
 
-        .luna-actions
+        .luna-actions(*ngIf='commands.length > 0')
             button.luna-action-btn(
+                type='button',
                 *ngFor='let command of commands; trackBy: buttonsTrackBy',
                 (click)='command.run()'
             )

@@ -4,6 +4,9 @@
     flex: auto;
     overflow-y: auto;
     background: transparent !important;
+    position: relative;
+    z-index: 5;
+    pointer-events: auto;
 }
 
 .luna-start-wrapper {
@@ -13,6 +16,8 @@
     max-width: 92vw;
     display: flex;
     flex-direction: column;
+    pointer-events: auto;
+    -webkit-app-region: no-drag;
 }
 
 .luna-fastfetch-box {
@@ -30,12 +35,20 @@
     flex-wrap: wrap;
 }
 
-.luna-ascii {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.25;
+.luna-emblem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     color: var(--luna-accent, #d48ca0);
     user-select: none;
+}
+
+.luna-emblem-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--luna-accent, #d48ca0);
 }
 
 .luna-sysinfo {
