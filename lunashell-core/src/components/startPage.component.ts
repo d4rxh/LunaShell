@@ -1,9 +1,10 @@
-import { Component } from '@angular/core'
+import { Component, OnInit } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
 import * as os from 'os'
 import { firstBy } from 'thenby'
 import { HomeBaseService } from '../services/homeBase.service'
 import { CommandService } from '../services/commands.service'
+import { ConfigService } from '../services/config.service'
 import { Command, CommandLocation } from '../api/commands'
 
 interface FastfetchRow {
@@ -17,7 +18,7 @@ interface FastfetchRow {
     templateUrl: './startPage.component.pug',
     styleUrls: ['./startPage.component.scss'],
 })
-export class StartPageComponent {
+export class StartPageComponent implements OnInit {
     version: string
     commands: Command[] = []
     sysHeader = 'luna@wired'
@@ -27,13 +28,21 @@ export class StartPageComponent {
     constructor (
         private domSanitizer: DomSanitizer,
         public homeBase: HomeBaseService,
-        commands: CommandService,
+        private commandsService: CommandService,
+        private config: ConfigService,
     ) {
         this.loadSysInfo()
-        commands.getCommands({}).then(c => {
+    }
+
+    async ngOnInit () {
+        try {
+            await this.config.ready$.toPromise()
+            const c = await this.commandsService.getCommands({})
             this.commands = c.filter(x => x.locations.includes(CommandLocation.StartPage))
             this.commands.sort(firstBy(x => x.weight ?? 0))
-        })
+        } catch (err) {
+            console.error('StartPage failed to load commands:', err)
+        }
     }
 
     private loadSysInfo () {

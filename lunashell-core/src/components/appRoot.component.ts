@@ -195,6 +195,13 @@ export class AppRootComponent implements OnDestroy {
         })
     }
 
+    @HostListener('window:keydown', ['$event'])
+    onLunaKeyDown (event: KeyboardEvent) {
+        if (event.key === 'F12') {
+            this.hostWindow.openDevTools()
+        }
+    }
+
     @HostListener('dragover')
     onDragOver () {
         return false
@@ -338,8 +345,13 @@ export class AppRootComponent implements OnDestroy {
     }
 
     private async getToolbarButtons (aboveZero: boolean): Promise<Command[]> {
-        return (await this.commands.getCommands({ tab: this.app.activeTab ?? undefined }))
-            .filter(x => x.locations.includes(aboveZero ? CommandLocation.RightToolbar : CommandLocation.LeftToolbar))
+        try {
+            return (await this.commands.getCommands({ tab: this.app.activeTab ?? undefined }))
+                .filter(x => x.locations.includes(aboveZero ? CommandLocation.RightToolbar : CommandLocation.LeftToolbar))
+        } catch (err) {
+            console.error('getToolbarButtons failed:', err)
+            return []
+        }
     }
 
     toggleMaximize (): void {

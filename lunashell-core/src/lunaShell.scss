@@ -104,6 +104,8 @@ app-root.luna-preset-wired-green {
         }
 
         .btn-group {
+            display: flex !important;
+            align-items: center;
             -webkit-app-region: no-drag;
             position: relative;
             z-index: 10;
@@ -120,10 +122,15 @@ app-root.luna-preset-wired-green {
             pointer-events: auto;
             position: relative;
             z-index: 10;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
 
             svg, path {
                 fill: var(--luna-fg) !important;
                 fill-opacity: 0.9 !important;
+                width: 15px !important;
+                height: 15px !important;
             }
 
             &:hover {

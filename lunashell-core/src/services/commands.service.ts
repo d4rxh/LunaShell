@@ -35,7 +35,11 @@ export class CommandService {
     async getCommands (context: CommandContext): Promise<Command[]> {
         let buttons: ToolbarButton[] = []
         this.config.enabledServices(this.toolbarButtonProviders).forEach(provider => {
-            buttons = buttons.concat(provider.provide())
+            try {
+                buttons = buttons.concat(provider.provide())
+            } catch (err) {
+                console.error('ToolbarButtonProvider failed:', err)
+            }
         })
         buttons = buttons
             .sort((a: ToolbarButton, b: ToolbarButton) => (a.weight ?? 0) - (b.weight ?? 0))
@@ -71,11 +75,15 @@ export class CommandService {
         ]
 
         for (const provider of this.config.enabledServices(this.commandProviders)) {
-            commands.push(...await provider.provide(context))
+            try {
+                commands.push(...await provider.provide(context))
+            } catch (err) {
+                console.error('CommandProvider failed:', err)
+            }
         }
 
         return commands
-            .filter(c => !this.config.store.commandBlacklist.includes(c.id))
+            .filter(c => !(this.config.store?.commandBlacklist ?? []).includes(c.id))
             .sort((a, b) => (a.weight ?? 0) - (b.weight ?? 0))
             .map(command => {
                 // Plugins built against the older API may leave this out

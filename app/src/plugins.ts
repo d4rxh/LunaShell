@@ -256,7 +256,10 @@ export async function loadPlugins (foundPlugins: PluginInfo[], progress: Progres
             console.info(`Loading ${foundPlugin.name}: ${nodeRequire.resolve(foundPlugin.path)}`)
             try {
                 const packageModule = nodeRequire(foundPlugin.path)
-                if (foundPlugin.packageName.startsWith('tabby-')) {
+                if (foundPlugin.packageName.startsWith('lunashell-')) {
+                    cachedBuiltinModules[foundPlugin.packageName.replace('lunashell-', 'tabby-')] = packageModule
+                    cachedBuiltinModules[foundPlugin.packageName.replace('lunashell-', 'terminus-')] = packageModule
+                } else if (foundPlugin.packageName.startsWith('tabby-')) {
                     cachedBuiltinModules[foundPlugin.packageName.replace('tabby-', 'terminus-')] = packageModule
                 }
                 const pluginModule = packageModule.default.forRoot ? packageModule.default.forRoot() : packageModule.default
