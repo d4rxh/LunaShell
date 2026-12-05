@@ -24,7 +24,7 @@ for (const key of [
 }
 
 const config = {
-    name: 'tabby-web-entry',
+    name: 'lunashell-web-entry',
     target: 'web',
     entry: {
         preload: path.resolve(__dirname, 'entry.preload.ts'),

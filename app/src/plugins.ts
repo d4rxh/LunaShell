@@ -1,7 +1,7 @@
 import * as fs from 'mz/fs'
 import * as path from 'path'
 import * as remote from '@electron/remote'
-import { PluginInfo } from '../../tabby-core/src/api/mainProcess'
+import { PluginInfo } from '../../lunashell-core/src/api/mainProcess'
 import { PLUGIN_BLACKLIST } from './pluginBlacklist'
 
 const nodeModule = require('module') // eslint-disable-line @typescript-eslint/no-var-requires
@@ -42,10 +42,10 @@ const cachedBuiltinModules = {
 
 const builtinModules = [
     ...Object.keys(cachedBuiltinModules),
-    'tabby-core',
-    'tabby-local',
-    'tabby-settings',
-    'tabby-terminal',
+    'lunashell-core',
+    'lunashell-local',
+    'lunashell-settings',
+    'lunashell-terminal',
 ]
 
 const originalRequire = (global as any).require
@@ -99,7 +99,8 @@ export function initModuleLookup (userPluginsPath: string): void {
     })
 }
 
-const PLUGIN_PREFIX = 'tabby-'
+const PLUGIN_PREFIX = 'lunashell-'
+const TABBY_PLUGIN_PREFIX = 'tabby-'
 const LEGACY_PLUGIN_PREFIX = 'terminus-'
 
 async function getCandidateLocationsInPluginDir (pluginDir: any): Promise<{ pluginDir: string, packageName: string }[]> {
@@ -117,7 +118,7 @@ async function getCandidateLocationsInPluginDir (pluginDir: any): Promise<{ plug
         const promises: Promise<void>[] = []
 
         for (const packageName of pluginNames) {
-            if ((packageName.startsWith(PLUGIN_PREFIX) || packageName.startsWith(LEGACY_PLUGIN_PREFIX)) && !PLUGIN_BLACKLIST.includes(packageName)) {
+            if ((packageName.startsWith(PLUGIN_PREFIX) || packageName.startsWith(TABBY_PLUGIN_PREFIX) || packageName.startsWith(LEGACY_PLUGIN_PREFIX)) && !PLUGIN_BLACKLIST.includes(packageName)) {
                 const pluginPath = path.join(pluginDir, packageName)
                 const infoPath = path.join(pluginPath, 'package.json')
                 promises.push(fs.exists(infoPath).then(result => {
@@ -163,7 +164,11 @@ async function parsePluginInfo (pluginDir: string, packageName: string): Promise
     const pluginPath = path.join(pluginDir, packageName)
     const infoPath = path.join(pluginPath, 'package.json')
 
-    const name = packageName.startsWith(PLUGIN_PREFIX) ? packageName.substring(PLUGIN_PREFIX.length) : packageName.substring(LEGACY_PLUGIN_PREFIX.length)
+    const name = packageName.startsWith(PLUGIN_PREFIX)
+        ? packageName.substring(PLUGIN_PREFIX.length)
+        : packageName.startsWith(TABBY_PLUGIN_PREFIX)
+            ? packageName.substring(TABBY_PLUGIN_PREFIX.length)
+            : packageName.substring(LEGACY_PLUGIN_PREFIX.length)
 
     try {
         const info = JSON.parse(await fs.readFile(infoPath, { encoding: 'utf-8' }))

@@ -16,7 +16,7 @@ if (process.platform === 'win32' || process.platform === 'linux') {
 
 let lifecycles = []
 let builds = []
-for (let dir of ['app', 'tabby-core', 'tabby-local', 'tabby-ssh', 'tabby-terminal']) {
+for (let dir of ['app', 'lunashell-core', 'lunashell-local', 'lunashell-ssh', 'lunashell-terminal']) {
     const build = rebuild({
         buildPath: path.resolve(__dirname, '../' + dir),
         electronVersion: vars.electronVersion,

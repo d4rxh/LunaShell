@@ -13,55 +13,55 @@ updates:
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-core"
+  directory: "/lunashell-core"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-settings"
+  directory: "/lunashell-settings"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-terminal"
+  directory: "/lunashell-terminal"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-local"
+  directory: "/lunashell-local"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-community-color-schemes"
+  directory: "/lunashell-community-color-schemes"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-electron"
+  directory: "/lunashell-electron"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-web"
+  directory: "/lunashell-web"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-plugin-manager"
+  directory: "/lunashell-plugin-manager"
   schedule:
     interval: daily
     time: "04:00"
   open-pull-requests-limit: 20
 - package-ecosystem: npm
-  directory: "/tabby-ssh"
+  directory: "/lunashell-ssh"
   schedule:
     interval: daily
     time: "04:00"

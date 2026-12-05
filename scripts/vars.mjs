@@ -19,32 +19,32 @@ if (version.includes('-c')) {
 }
 
 export const builtinPlugins = [
-    'tabby-core',
-    'tabby-settings',
-    'tabby-terminal',
-    'tabby-web',
-    'tabby-community-color-schemes',
-    'tabby-ssh',
-    'tabby-serial',
-    'tabby-telnet',
-    'tabby-local',
-    'tabby-electron',
-    'tabby-plugin-manager',
-    'tabby-linkifier',
-    'tabby-auto-sudo-password',
+    'lunashell-core',
+    'lunashell-settings',
+    'lunashell-terminal',
+    'lunashell-web',
+    'lunashell-community-color-schemes',
+    'lunashell-ssh',
+    'lunashell-serial',
+    'lunashell-telnet',
+    'lunashell-local',
+    'lunashell-electron',
+    'lunashell-plugin-manager',
+    'lunashell-linkifier',
+    'lunashell-auto-sudo-password',
 ]
 
 export const packagesWithDocs = [
-    ['.', 'tabby-core'],
-    ['terminal', 'tabby-terminal'],
-    ['local', 'tabby-local'],
-    ['settings', 'tabby-settings'],
+    ['.', 'lunashell-core'],
+    ['terminal', 'lunashell-terminal'],
+    ['local', 'lunashell-local'],
+    ['settings', 'lunashell-settings'],
 ]
 
 export const allPackages = [
     ...builtinPlugins,
     'web',
-    'tabby-web-demo',
+    'lunashell-web-demo',
 ]
 
 export const bundledModules = [

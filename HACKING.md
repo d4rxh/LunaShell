@@ -62,14 +62,14 @@ tabby
 ├─ build
 ├─ clink                                # Clink distribution, for Windows
 ├─ scripts                              # Maintenance scripts
-├─ tabby-community-color-schemes     # Plugin that provides color schemes
-├─ tabby-core                        # Plugin that provides base UI and tab management
-├─ tabby-electron                    # Plugin that provides Electron-specific functions
-├─ tabby-local                       # Plugin that provides local shells and profiles
-├─ tabby-plugin-manager              # Plugin that installs other plugins
-├─ tabby-settings                    # Plugin that provides the settings tab
-├─ tabby-terminal                    # Plugin that provides terminal tabs
-└─ tabby-web                         # Plugin that provides web-specific functions
+├─ lunashell-community-color-schemes     # Plugin that provides color schemes
+├─ lunashell-core                        # Plugin that provides base UI and tab management
+├─ lunashell-electron                    # Plugin that provides Electron-specific functions
+├─ lunashell-local                       # Plugin that provides local shells and profiles
+├─ lunashell-plugin-manager              # Plugin that installs other plugins
+├─ lunashell-settings                    # Plugin that provides the settings tab
+├─ lunashell-terminal                    # Plugin that provides terminal tabs
+└─ lunashell-web                         # Plugin that provides web-specific functions
 ```
 
 # Plugin layout
@@ -115,7 +115,7 @@ Plugins provide functionality by exporting singular or multi providers:
 
 ```javascript
 import { NgModule, Injectable } from '@angular/core'
-import { ToolbarButtonProvider, ToolbarButton } from 'tabby-core'
+import { ToolbarButtonProvider, ToolbarButton } from 'lunashell-core'
 
 @Injectable()
 export class MyButtonProvider extends ToolbarButtonProvider {
@@ -140,7 +140,7 @@ export default class MyModule { }
 ```
 
 
-See `tabby-core/src/api.ts`, `tabby-settings/src/api.ts`, `tabby-local/src/api.ts` and `tabby-terminal/src/api.ts` for the available extension points.
+See `lunashell-core/src/api.ts`, `lunashell-settings/src/api.ts`, `lunashell-local/src/api.ts` and `lunashell-terminal/src/api.ts` for the available extension points.
 
 Also check out [the example plugin](https://github.com/Eugeny/tabby-clippy).
 

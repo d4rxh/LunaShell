@@ -2,7 +2,7 @@
 // - compile .ts with the project's own TypeScript, so parameter properties etc. work on every
 //   Node version (Node's built-in type stripping does not support them);
 // - resolve extension-less relative imports the way webpack does;
-// - stand in for the few `tabby-core` runtime exports plugin internals use - the real package
+// - stand in for the few `lunashell-core` runtime exports plugin internals use - the real package
 //   is the whole Angular app and cannot load outside Electron;
 // - stand in for `electron`'s ipcRenderer, which only exists inside an Electron renderer.
 import { readFileSync, statSync } from 'node:fs'
@@ -37,8 +37,8 @@ function isFile (url) {
 }
 
 export function resolve (specifier, context, nextResolve) {
-    if (specifier === 'tabby-core') {
-        return { url: 'tabby-test-stub:tabby-core', shortCircuit: true }
+    if (specifier === 'lunashell-core') {
+        return { url: 'tabby-test-stub:lunashell-core', shortCircuit: true }
     }
     if (specifier === 'electron') {
         return { url: 'tabby-test-stub:electron', shortCircuit: true }
@@ -55,7 +55,7 @@ export function resolve (specifier, context, nextResolve) {
 }
 
 export function load (url, context, nextLoad) {
-    if (url === 'tabby-test-stub:tabby-core') {
+    if (url === 'tabby-test-stub:lunashell-core') {
         return { format: 'module', source: TABBY_CORE_STUB, shortCircuit: true }
     }
     if (url === 'tabby-test-stub:electron') {

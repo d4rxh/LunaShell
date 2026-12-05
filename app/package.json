@@ -50,15 +50,15 @@
     "@types/node": "22"
   },
   "peerDependencies": {
-    "tabby-community-color-schemes": "*",
-    "tabby-core": "*",
-    "tabby-electron": "*",
-    "tabby-local": "*",
-    "tabby-plugin-manager": "*",
-    "tabby-serial": "*",
-    "tabby-settings": "*",
-    "tabby-ssh": "*",
-    "tabby-terminal": "*"
+    "lunashell-community-color-schemes": "*",
+    "lunashell-core": "*",
+    "lunashell-electron": "*",
+    "lunashell-local": "*",
+    "lunashell-plugin-manager": "*",
+    "lunashell-serial": "*",
+    "lunashell-settings": "*",
+    "lunashell-ssh": "*",
+    "lunashell-terminal": "*"
   },
   "resolutions": {
     "node-abi": "4.35.0",

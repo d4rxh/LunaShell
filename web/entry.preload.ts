@@ -77,7 +77,7 @@ const Tabby = {
         for (const info of infos) {
             const module = await webRequire(info.url)
             Tabby.registerPluginModule(info.name, module)
-            // bootstrap() copies pluginName onto the NgModule and tabby-core
+            // bootstrap() copies pluginName onto the NgModule and lunashell-core
             // keys ConfigService.servicesCache by it.
             module.pluginName = info.name
             pluginModules.push(module)
