@@ -226,17 +226,25 @@ app-root.luna-preset-wired-green {
         background: var(--luna-bg);
     }
 
+    .luna-wallpaper-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        z-index: 0;
+        pointer-events: none;
+    }
+
     .luna-wallpaper-layer {
         position: absolute;
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        background-repeat: no-repeat;
-        background-position: bottom right;
-        background-size: cover;
-        // Subtle wired dot-matrix fallback texture when no custom image is set
         background-image: radial-gradient(var(--luna-border-dim) 1px, transparent 1px);
         background-size: 18px 18px;
+        opacity: 0.35;
     }
 
     .luna-corner-art {
@@ -301,10 +309,10 @@ app-root.luna-preset-wired-green {
 
     tab-body.content-tab,
     start-page.content-tab {
-        position: relative;
         z-index: 3;
         background: transparent !important;
         padding: 8px;
+        box-sizing: border-box;
     }
 
     // Hyprland-style tiling pane borders and gaps

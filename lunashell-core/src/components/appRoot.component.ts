@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Component, Input, HostListener, HostBinding, ViewChildren, ViewChild, OnDestroy } from '@angular/core'
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser'
 import * as os from 'os'
 import { trigger, style, animate, transition, state } from '@angular/animations'
 import { NgbDropdown, NgbModal } from '@ng-bootstrap/ng-bootstrap'
@@ -95,6 +96,7 @@ export class AppRootComponent implements OnDestroy {
         log: LogService,
         ngbModal: NgbModal,
         _themes: ThemesService,
+        private domSanitizer: DomSanitizer,
     ) {
         // document.querySelector('app-root')?.remove()
         this.logger = log.create('main')
@@ -294,24 +296,24 @@ export class AppRootComponent implements OnDestroy {
         this.config.save()
     }
 
-    get lunaWallpaperStyle (): Record<string, string> {
+    get lunaWallpaperSrc (): SafeUrl|null {
         let wp = (this.config.store?.appearance?.lunaWallpaper ?? '').trim()
         if ((wp.startsWith('"') && wp.endsWith('"')) || (wp.startsWith('\'') && wp.endsWith('\''))) {
             wp = wp.slice(1, -1).trim()
         }
-        const opacity = String(this.config.store?.appearance?.lunaWallpaperOpacity ?? 0.28)
         if (!wp) {
-            return { opacity }
+            return null
         }
         let url = wp
         if (!wp.startsWith('http') && !wp.startsWith('data:') && !wp.startsWith('file://')) {
             const normalized = wp.replace(/\\/g, '/')
             url = normalized.startsWith('/') ? `file://${normalized}` : `file:///${normalized}`
         }
-        return {
-            'background-image': `url("${url}")`,
-            opacity,
-        }
+        return this.domSanitizer.bypassSecurityTrustUrl(url)
+    }
+
+    get lunaWallpaperOpacity (): number {
+        return this.config.store?.appearance?.lunaWallpaperOpacity ?? 0.28
     }
 
     ngOnDestroy () {

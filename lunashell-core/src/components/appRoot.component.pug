@@ -119,8 +119,13 @@ title-bar(
                 *ngIf='config.store.appearance.frame == "thin" && (hostApp.platform == Platform.Windows) && (config.store.appearance.tabsLocation == "top")',
             )
         .content
-            .luna-wallpaper-layer([ngStyle]='lunaWallpaperStyle')
-            .luna-corner-art(*ngIf='!config.store?.appearance?.lunaWallpaper')
+            img.luna-wallpaper-img(
+                *ngIf='lunaWallpaperSrc',
+                [src]='lunaWallpaperSrc',
+                [style.opacity]='lunaWallpaperOpacity'
+            )
+            .luna-wallpaper-layer(*ngIf='!lunaWallpaperSrc')
+            .luna-corner-art(*ngIf='!lunaWallpaperSrc')
             .luna-kanji-watermark 非現実化
             .luna-vignette-overlay
             .luna-crt-overlay
