@@ -1,5 +1,5 @@
 app-root {
-  background: #1D272D;
+  background: #08080b;
 }
 
 .preload-logo {
@@ -11,8 +11,8 @@ app-root {
   height: 100vh;
   display: flex;
   animation: 0.5s ease-out fadeIn;
-  background-image: radial-gradient(#3a66820a 0%,  #000e17 30%, black 100%);
-  background-color: black;
+  background-image: radial-gradient(rgba(212, 140, 160, 0.12) 0%, #08080b 45%, #000000 100%);
+  background-color: #08080b;
 
   &>div {
     width: 200px;
@@ -27,9 +27,9 @@ app-root {
 
       .bar {
         transition: 1s ease-out width;
-        background: #a1c5e4;
+        background: #d48ca0;
         height: 3px;
-        box-shadow: 0 0 2px #ffffff1f;
+        box-shadow: 0 0 6px rgba(212, 140, 160, 0.5);
       }
     }
   }
@@ -54,14 +54,18 @@ app-root {
 
 
 .tabby-title {
-  color: #a1c5e4;
-  font-family: 'Source Sans Pro';
+  color: #f2f2f2;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
   text-align: center;
-  font-weight: normal;
-  font-size: 32px;
-  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 26px;
+  margin: 8px 0 0;
 
   sup {
-      color: #842fe0;
+      color: #d48ca0;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      margin-left: 4px;
   }
 }

@@ -79,11 +79,11 @@ title-bar(
                 [class.drag]='config.store.appearance.frame == "thin" \
                 && ((config.store.appearance.tabsLocation !== "left" && config.store.appearance.tabsLocation !== "right") || hostApp.platform !== Platform.macOS)'
             )
-                .luna-waybar-center(*ngIf='config.store.appearance.lunaWaybarStats && !hasVerticalTabs()')
+                .luna-waybar-center(*ngIf='config.store?.appearance?.lunaWaybarStats && !hasVerticalTabs()')
                     span.luna-waybar-pill.luna-clock {{lunaClock}}
                     span.luna-waybar-pill.luna-brand(*ngIf='app.activeTab') {{app.activeTab.customTitle || app.activeTab.title}}
 
-            .luna-waybar-stats(*ngIf='config.store.appearance.lunaWaybarStats && !hasVerticalTabs()')
+            .luna-waybar-stats(*ngIf='config.store?.appearance?.lunaWaybarStats && !hasVerticalTabs()')
                 button.luna-stat-pill.luna-preset-pill(
                     type='button',
                     (click)='cycleLunaPreset()',
@@ -120,7 +120,7 @@ title-bar(
             )
         .content
             .luna-wallpaper-layer([ngStyle]='lunaWallpaperStyle')
-            .luna-corner-art(*ngIf='!config.store.appearance.lunaWallpaper')
+            .luna-corner-art(*ngIf='!config.store?.appearance?.lunaWallpaper')
             .luna-kanji-watermark 非現実化
             .luna-vignette-overlay
             .luna-crt-overlay

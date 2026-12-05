@@ -24,7 +24,7 @@ import { loadConfig } from './config'
 // any window or jump list, or Electron generates its own ID and windows split from the pinned icon.
 // Dev builds keep the default so they don't take over the installed app's pin and jump list.
 if (process.platform === 'win32' && !process.defaultApp) {
-    app.setAppUserModelId('org.tabby')
+    app.setAppUserModelId('dev.lunashell.app')
 }
 
 const argv = parseArgs(process.argv, process.cwd())
@@ -50,10 +50,10 @@ if (process.platform === 'linux') {
     execFile('xdg-mime', ['default', process.env.CHROME_DESKTOP ?? 'tabby.desktop', 'x-scheme-handler/tabby'], () => null)
 } else if (process.defaultApp) {
     if (process.argv.length >= 2) {
-        app.setAsDefaultProtocolClient('tabby', process.execPath, [process.argv[1]])
+        app.setAsDefaultProtocolClient('lunashell', process.execPath, [process.argv[1]])
     }
 } else {
-    app.setAsDefaultProtocolClient('tabby')
+    app.setAsDefaultProtocolClient('lunashell')
 }
 
 ipcMain.on('app:new-window', () => {

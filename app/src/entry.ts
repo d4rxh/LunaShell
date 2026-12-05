@@ -77,6 +77,13 @@ ipcRenderer.once('start', async (_$event, bootstrapData: BootstrapData) => {
             await bootstrap(bootstrapData, plugins, true)
         } catch (error2) {
             console.error('Bootstrap failed:', error2)
+            const preload = document.querySelector('.preload-logo')
+            if (preload) {
+                const errEl = document.createElement('pre')
+                errEl.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;max-height:45vh;overflow:auto;background:#11080c;color:#ff7eb6;border:1px solid #d48ca0;padding:12px;font-size:12px;z-index:9999;white-space:pre-wrap;'
+                errEl.textContent = 'LunaShell startup error:\n' + String((error2 as any)?.stack ?? error2)
+                preload.appendChild(errEl)
+            }
         }
     }
 })
