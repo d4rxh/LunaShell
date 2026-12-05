@@ -96,7 +96,7 @@ export class ProfilesService {
         if (options?.includeBuiltin ?? true) {
             const lists = await Promise.all(
                 this.config.enabledServices(this.profileProviders).map(x =>
-                    x.getBuiltinProfiles().catch(err => {
+                    x.getBuiltinProfiles().catch((err): PartialProfile<Profile>[] => {
                         console.error('ProfileProvider failed:', x.constructor?.name, err)
                         return []
                     }),
