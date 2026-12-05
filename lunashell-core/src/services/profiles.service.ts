@@ -94,7 +94,14 @@ export class ProfilesService {
     async getProfiles (options?: { includeBuiltin?: boolean, clone?: boolean }): Promise<PartialProfile<Profile>[]> {
         let list = this.config.store.profiles ?? []
         if (options?.includeBuiltin ?? true) {
-            const lists = await Promise.all(this.config.enabledServices(this.profileProviders).map(x => x.getBuiltinProfiles()))
+            const lists = await Promise.all(
+                this.config.enabledServices(this.profileProviders).map(x =>
+                    x.getBuiltinProfiles().catch(err => {
+                        console.error('ProfileProvider failed:', x.constructor?.name, err)
+                        return []
+                    }),
+                ),
+            )
             list = [
                 ...this.config.store.profiles ?? [],
                 ...lists.reduce((a, b) => a.concat(b), []),

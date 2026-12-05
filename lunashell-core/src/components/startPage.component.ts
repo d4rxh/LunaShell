@@ -5,6 +5,7 @@ import { firstBy } from 'thenby'
 import { HomeBaseService } from '../services/homeBase.service'
 import { CommandService } from '../services/commands.service'
 import { ConfigService } from '../services/config.service'
+import { NotificationsService } from '../services/notifications.service'
 import { Command, CommandLocation } from '../api/commands'
 
 interface FastfetchRow {
@@ -30,8 +31,18 @@ export class StartPageComponent implements OnInit {
         public homeBase: HomeBaseService,
         private commandsService: CommandService,
         private config: ConfigService,
+        private notifications: NotificationsService,
     ) {
         this.loadSysInfo()
+    }
+
+    async runCommand (command: Command) {
+        try {
+            await command.run?.()
+        } catch (err) {
+            console.error('Command failed:', command.id, err)
+            this.notifications.error('Command failed', String((err as any)?.message ?? err))
+        }
     }
 
     async ngOnInit () {

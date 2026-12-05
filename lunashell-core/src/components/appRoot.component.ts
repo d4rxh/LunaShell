@@ -295,14 +295,19 @@ export class AppRootComponent implements OnDestroy {
     }
 
     get lunaWallpaperStyle (): Record<string, string> {
-        const wp = this.config.store?.appearance?.lunaWallpaper?.trim()
+        let wp = (this.config.store?.appearance?.lunaWallpaper ?? '').trim()
+        if ((wp.startsWith('"') && wp.endsWith('"')) || (wp.startsWith('\'') && wp.endsWith('\''))) {
+            wp = wp.slice(1, -1).trim()
+        }
         const opacity = String(this.config.store?.appearance?.lunaWallpaperOpacity ?? 0.28)
         if (!wp) {
             return { opacity }
         }
-        const url = wp.startsWith('http') || wp.startsWith('data:') || wp.startsWith('file://')
-            ? wp
-            : `file://${wp.replace(/\\/g, '/')}`
+        let url = wp
+        if (!wp.startsWith('http') && !wp.startsWith('data:') && !wp.startsWith('file://')) {
+            const normalized = wp.replace(/\\/g, '/')
+            url = normalized.startsWith('/') ? `file://${normalized}` : `file:///${normalized}`
+        }
         return {
             'background-image': `url("${url}")`,
             opacity,

@@ -21,7 +21,7 @@
             button.luna-action-btn(
                 type='button',
                 *ngFor='let command of commands; trackBy: buttonsTrackBy',
-                (click)='command.run()'
+                (click)='runCommand(command)'
             )
                 span.luna-action-icon([innerHTML]='sanitizeIcon(command.icon)')
                 span {{command.label}}

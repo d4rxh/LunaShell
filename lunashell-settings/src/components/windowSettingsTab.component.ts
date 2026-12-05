@@ -57,4 +57,28 @@ export class WindowSettingsTabComponent extends BaseComponent {
             this.config.requestRestart()
         }
     }
+
+    onLunaWallpaperSelected (event: Event) {
+        const input = event.target as HTMLInputElement
+        const file = input.files?.[0]
+        if (!file) {
+            return
+        }
+        const reader = new FileReader()
+        reader.onload = () => {
+            if (typeof reader.result === 'string') {
+                this.zone.run(() => {
+                    this.config.store.appearance.lunaWallpaper = reader.result as string
+                    this.config.save()
+                })
+            }
+        }
+        reader.readAsDataURL(file)
+        input.value = ''
+    }
+
+    clearLunaWallpaper () {
+        this.config.store.appearance.lunaWallpaper = ''
+        this.config.save()
+    }
 }

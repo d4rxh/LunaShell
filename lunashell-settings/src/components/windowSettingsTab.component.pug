@@ -43,13 +43,30 @@ h3.mb-3(translate) LunaShell Aesthetic
 .form-line
     .header
         .title(translate) Background Art / Wallpaper
-        .description(translate) Local image path (PNG/JPG/GIF) or URL shown behind translucent panes
-    input.form-control(
-        type='text',
-        placeholder='C:\\path\\to\\lain.png',
-        [(ngModel)]='config.store.appearance.lunaWallpaper',
-        (ngModelChange)='saveConfiguration()',
-    )
+        .description(translate) Choose a local PNG/JPG/GIF image or paste an image URL
+    .d-flex.align-items-center.gap-2
+        input(
+            #wpFileInput,
+            type='file',
+            accept='image/*',
+            hidden,
+            (change)='onLunaWallpaperSelected($event)'
+        )
+        button.btn.btn-secondary.flex-shrink-0(
+            type='button',
+            (click)='wpFileInput.click()'
+        ) Browse Image...
+        button.btn.btn-outline-danger.flex-shrink-0(
+            *ngIf='config.store.appearance.lunaWallpaper',
+            type='button',
+            (click)='clearLunaWallpaper()'
+        ) Clear
+        input.form-control(
+            type='text',
+            placeholder='Or paste image path / URL',
+            [(ngModel)]='config.store.appearance.lunaWallpaper',
+            (ngModelChange)='saveConfiguration()',
+        )
 
 .form-line
     .header
