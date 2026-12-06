@@ -11,7 +11,7 @@
     "data",
     "dist"
   ],
-  "author": "Tabby Developers",
+  "author": "LunaShell Developers",
   "license": "MIT",
   "devDependencies": {
     "@types/webpack-env": "^1"

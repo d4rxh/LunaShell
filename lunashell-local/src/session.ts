@@ -106,7 +106,7 @@ export class Session extends BaseSession {
             // to do so when we have no working directory for it - those args outrank the cwd below.
             const args = explicitCWD ? options.args : [...options.args, ...options.homeDirArgs]
 
-            const cwd = explicitCWD ?? usableCWD(process.env.HOME)
+            const cwd = explicitCWD ?? usableCWD(process.env.HOME || process.env.USERPROFILE)
 
             const ptyOptions = {
                 name: 'xterm-256color',
