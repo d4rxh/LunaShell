@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Component, Input, HostListener, HostBinding, ViewChildren, ViewChild, OnDestroy } from '@angular/core'
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser'
+import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser'
 import * as os from 'os'
 import { trigger, style, animate, transition, state } from '@angular/animations'
 import { NgbDropdown, NgbModal } from '@ng-bootstrap/ng-bootstrap'
@@ -81,6 +81,7 @@ export class AppRootComponent implements OnDestroy {
     lunaClock = ''
     lunaCpu = '0%'
     lunaMem = '0%'
+    lunaLiveWallpaperUrl: SafeResourceUrl
     private lunaStatsTimer: any = null
     private lastCpuInfo: { idle: number, total: number } | null = null
     private logger: Logger
@@ -100,6 +101,7 @@ export class AppRootComponent implements OnDestroy {
         private domSanitizer: DomSanitizer,
         private notifications: NotificationsService,
     ) {
+        this.lunaLiveWallpaperUrl = this.domSanitizer.bypassSecurityTrustResourceUrl('../assets/live-wallpaper/index.html')
         // document.querySelector('app-root')?.remove()
         this.logger = log.create('main')
         this.logger.info('v', platform.getAppVersion())
@@ -315,7 +317,12 @@ export class AppRootComponent implements OnDestroy {
     }
 
     get lunaWallpaperOpacity (): number {
-        return this.config.store?.appearance?.lunaWallpaperOpacity ?? 0.28
+        return this.config.store?.appearance?.lunaWallpaperOpacity ?? 0.35
+    }
+
+    get isVideoWallpaper (): boolean {
+        const wp = (this.config.store?.appearance?.lunaWallpaper ?? '').trim().toLowerCase()
+        return wp.startsWith('data:video/') || /\.(mp4|webm|ogg)(\?.*)?$/.test(wp)
     }
 
     ngOnDestroy () {

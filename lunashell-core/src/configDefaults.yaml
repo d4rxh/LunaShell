@@ -21,11 +21,12 @@ appearance:
   spaciness: 1
   colorSchemeMode: 'dark'
   lunaPreset: 'rose-noir'
+  lunaLiveWallpaper: true
   lunaScanlines: true
   lunaKanjiWatermark: true
   lunaWaybarStats: true
   lunaWallpaper: ''
-  lunaWallpaperOpacity: 0.28
+  lunaWallpaperOpacity: 0.35
   lunaPaneOpacity: 0.85
 terminal:
   showBuiltinProfiles: true

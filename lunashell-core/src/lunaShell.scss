@@ -226,6 +226,16 @@ app-root.luna-preset-wired-green {
         background: var(--luna-bg);
     }
 
+    .luna-live-wallpaper-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+        z-index: 0;
+        pointer-events: none;
+    }
+
     .luna-wallpaper-img {
         position: absolute;
         inset: 0;

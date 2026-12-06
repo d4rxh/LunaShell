@@ -119,13 +119,27 @@ title-bar(
                 *ngIf='config.store.appearance.frame == "thin" && (hostApp.platform == Platform.Windows) && (config.store.appearance.tabsLocation == "top")',
             )
         .content
+            iframe.luna-live-wallpaper-frame(
+                *ngIf='!lunaWallpaperSrc && config.store?.appearance?.lunaLiveWallpaper !== false',
+                [src]='lunaLiveWallpaperUrl',
+                [style.opacity]='lunaWallpaperOpacity'
+            )
+            video.luna-wallpaper-img(
+                *ngIf='lunaWallpaperSrc && isVideoWallpaper',
+                [src]='lunaWallpaperSrc',
+                [style.opacity]='lunaWallpaperOpacity',
+                autoplay,
+                loop,
+                muted,
+                playsinline
+            )
             img.luna-wallpaper-img(
-                *ngIf='lunaWallpaperSrc',
+                *ngIf='lunaWallpaperSrc && !isVideoWallpaper',
                 [src]='lunaWallpaperSrc',
                 [style.opacity]='lunaWallpaperOpacity'
             )
-            .luna-wallpaper-layer(*ngIf='!lunaWallpaperSrc')
-            .luna-corner-art(*ngIf='!lunaWallpaperSrc')
+            .luna-wallpaper-layer(*ngIf='!lunaWallpaperSrc && config.store?.appearance?.lunaLiveWallpaper === false')
+            .luna-corner-art(*ngIf='!lunaWallpaperSrc && config.store?.appearance?.lunaLiveWallpaper === false')
             .luna-kanji-watermark 非現実化
             .luna-vignette-overlay
             .luna-crt-overlay

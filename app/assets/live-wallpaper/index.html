@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LunaShell — Lain × Kali Wired</title>
+  <style>
+    :root {
+      --glow: #39ff88;
+      --scan-opacity: 0.34;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020403;
+      font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+      user-select: none;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #020403;
+    }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      transform: none;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: contrast(1.03) saturate(1.04);
+    }
+
+    /* Bottom-right CRT hologram box subtle glow + beam + micro-glitch */
+    #holo-zone {
+      position: absolute;
+      right: 0.6%;
+      top: 47.2%;
+      width: 21.8%;
+      height: 36.2%;
+      overflow: hidden;
+      pointer-events: none;
+      border-left: 1px solid color-mix(in srgb, var(--glow) 25%, transparent);
+    }
+
+    #holo-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22%;
+      top: -25%;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        color-mix(in srgb, var(--glow) 22%, transparent) 50%,
+        transparent 100%
+      );
+      animation: holoSweep 5.5s linear infinite;
+      mix-blend-mode: screen;
+    }
+
+    #holo-glitch {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: screen;
+      filter: hue-rotate(-14deg) brightness(1.45);
+    }
+
+    #holo-glitch.active {
+      opacity: 0.6;
+      clip-path: inset(var(--g-top, 56%) 0.5% var(--g-bottom, 36%) 77.5%);
+      transform: translateX(var(--g-shift, 6px));
+    }
+
+    @keyframes holoSweep {
+      0% { top: -26%; opacity: 0; }
+      12% { opacity: 0.9; }
+      88% { opacity: 0.7; }
+      100% { top: 108%; opacity: 0; }
+    }
+
+    #fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    #scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--scan-opacity);
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.34) 3px,
+          rgba(0, 0, 0, 0.34) 4px
+        );
+      transition: opacity 0.25s ease;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 46% 52%, transparent 56%, rgba(0, 0, 0, 0.52) 100%);
+    }
+
+    /* Minimal wired live telemetry HUD matching Kali/terminal aesthetic */
+    #hud {
+      position: absolute;
+      right: 18px;
+      top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(2, 6, 4, 0.76);
+      border: 1px solid color-mix(in srgb, var(--glow) 42%, transparent);
+      color: var(--glow);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 55%, transparent);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+    }
+
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--glow);
+      box-shadow: 0 0 8px var(--glow);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    .hud-sep {
+      opacity: 0.4;
+    }
+
+    .hud-cursor {
+      display: inline-block;
+      width: 6px;
+      height: 11px;
+      background: var(--glow);
+      vertical-align: middle;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <img id="bg" src="bg.png" alt="Lain x Kali Wired" />
+      <img id="holo-glitch" src="bg.png" alt="" />
+      <div id="holo-zone">
+        <div id="holo-beam"></div>
+      </div>
+      <canvas id="fx"></canvas>
+    </div>
+    <div id="scanlines"></div>
+    <div id="vignette"></div>
+    <div id="hud">
+      <span class="hud-dot"></span>
+      <span>WIRED // KALI</span>
+      <span class="hud-sep">|</span>
+      <span id="hud-clock">00:00:00</span>
+      <span id="hud-sys" style="display:none"></span>
+      <span class="hud-cursor"></span>
+    </div>
+  </div>
+
+  <script>
+    const cfg = {
+      parallaxStrength: 0,
+      codeIntensity: 0.75,
+      crtScanlines: true,
+      glitchEffect: true,
+      showLiveHud: true,
+      particleCount: 45,
+      glowColor: '#39ff88',
+    };
+
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    const holoZone = document.getElementById('holo-zone');
+    const holoGlitch = document.getElementById('holo-glitch');
+    const scanlines = document.getElementById('scanlines');
+    const hud = document.getElementById('hud');
+    const hudClock = document.getElementById('hud-clock');
+    const hudSys = document.getElementById('hud-sys');
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let paused = false;
+    let rafId = null;
+
+    let mouseX = 0.5;
+    let mouseY = 0.5;
+    let curPX = 0;
+    let curPY = 0;
+
+    const snippets = [
+      '0x7F', 'ssh -i', 'nmap -sS', 'root@wired', '[OK]', '0xA4',
+      'bpf()', 'chmod +x', 'netstat', 'tty0', 'SYN/ACK', '::1',
+      'curl -s', 'grep -rn', 'ps aux', '01101', 'lain://', 'execve',
+    ];
+
+    let streams = [];
+    let particles = [];
+    let scanY = 0;
+    let glitchTimeout = null;
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#39ff88').replace('#', '');
+      const full = clean.length === 3
+        ? clean.split('').map(c => c + c).join('')
+        : clean.padEnd(6, '0').slice(0, 6);
+      const n = parseInt(full, 16);
+      return {
+        r: (n >> 16) & 255,
+        g: (n >> 8) & 255,
+        b: n & 255,
+      };
+    }
+
+    function isOutsideSubject(nx, ny) {
+      // Keep Lain foreground silhouette crisp & unobstructed
+      const inLain = nx > 0.14 && nx < 0.56 && ny > 0.16;
+      const inHolo = nx > 0.78 && ny > 0.46;
+      return !inLain && !inHolo;
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < cfg.particleCount; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.7 + Math.random() * 1.6,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -(0.18 + Math.random() * 0.45),
+          alpha: 0.18 + Math.random() * 0.45,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+
+    function initStreams() {
+      streams = [];
+      const colPositions = [0.02, 0.08, 0.22, 0.37, 0.59, 0.66, 0.79, 0.88, 0.94];
+      for (const nx of colPositions) {
+        for (let k = 0; k < 2; k++) {
+          streams.push({
+            nx: nx + (Math.random() - 0.5) * 0.02,
+            y: Math.random() * h,
+            speed: 0.45 + Math.random() * 0.85,
+            len: 5 + Math.floor(Math.random() * 8),
+            text: snippets[Math.floor(Math.random() * snippets.length)],
+            timer: Math.random() * 100,
+          });
+        }
+      }
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles();
+      initStreams();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      hudClock.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function scheduleGlitch() {
+      if (glitchTimeout) clearTimeout(glitchTimeout);
+      const delay = 2400 + Math.random() * 4800;
+      glitchTimeout = setTimeout(() => {
+        if (!paused && cfg.glitchEffect) {
+          const bursts = 2 + Math.floor(Math.random() * 3);
+          let step = 0;
+          const runBurst = () => {
+            if (step >= bursts || !cfg.glitchEffect) {
+              holoGlitch.classList.remove('active');
+              scheduleGlitch();
+              return;
+            }
+            const top = 48 + Math.floor(Math.random() * 28);
+            const height = 3 + Math.floor(Math.random() * 8);
+            holoGlitch.style.setProperty('--g-top', `${top}%`);
+            holoGlitch.style.setProperty('--g-bottom', `${Math.max(16, 100 - top - height)}%`);
+            holoGlitch.style.setProperty('--g-shift', `${(Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 8)}px`);
+            holoGlitch.classList.add('active');
+            step++;
+            setTimeout(runBurst, 55 + Math.random() * 65);
+          };
+          runBurst();
+        } else {
+          holoGlitch.classList.remove('active');
+          scheduleGlitch();
+        }
+      }, delay);
+    }
+
+    function tick(now) {
+      if (paused) return;
+
+      // Optional parallax (stays completely locked at 0)
+      if (cfg.parallaxStrength > 0) {
+        const targetPX = (0.5 - mouseX) * cfg.parallaxStrength * 2;
+        const targetPY = (0.5 - mouseY) * cfg.parallaxStrength * 2;
+        curPX += (targetPX - curPX) * 0.065;
+        curPY += (targetPY - curPY) * 0.065;
+        stage.style.transform = `translate3d(${curPX.toFixed(2)}px, ${curPY.toFixed(2)}px, 0) scale(1.035)`;
+      } else {
+        curPX = 0;
+        curPY = 0;
+        stage.style.transform = 'none';
+      }
+
+      const { r, g, b } = hexToRgb(cfg.glowColor);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle terminal scanline sweep across code columns
+      if (cfg.codeIntensity > 0) {
+        scanY = (scanY + 0.9) % (h + 160);
+        const grad = ctx.createLinearGradient(0, scanY - 120, 0, scanY);
+        grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+        grad.addColorStop(0.85, `rgba(${r},${g},${b},${(0.065 * cfg.codeIntensity).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, scanY - 120, w, 120);
+
+        // Subtle terminal glyph streams in background panes only
+        ctx.font = `${Math.max(10, Math.round(w * 0.0068))}px "JetBrains Mono", Consolas, monospace`;
+        for (const s of streams) {
+          s.y += s.speed;
+          if (s.y > h + 90) {
+            s.y = -40;
+            s.text = snippets[Math.floor(Math.random() * snippets.length)];
+          }
+          const ny = s.y / h;
+          if (!isOutsideSubject(s.nx, ny)) continue;
+
+          const px = s.nx * w;
+          const pulse = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.002 + s.timer));
+          const alpha = (0.28 * cfg.codeIntensity * pulse).toFixed(3);
+          ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+          ctx.fillText(s.text, px, s.y);
+
+          // Tiny blinking terminal block cursor at lead glyph
+          if (Math.sin(now * 0.006 + s.timer) > 0.2) {
+            ctx.fillStyle = `rgba(210,255,235,${(0.32 * cfg.codeIntensity).toFixed(3)})`;
+            ctx.fillRect(px + ctx.measureText(s.text).width + 3, s.y - 8, 5, 10);
+          }
+        }
+      }
+
+      // Floating wired motes + subtle cursor proximity highlight
+      const mx = mouseX * w;
+      const my = mouseY * h;
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
+        }
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+
+        const dx = p.x - mx;
+        const dy = p.y - my;
+        const dist = Math.hypot(dx, dy);
+        const boost = dist < 180 ? (1 - dist / 180) * 0.45 : 0;
+        const flicker = 0.7 + 0.3 * Math.sin(now * 0.003 + p.phase);
+        const a = Math.min(0.9, (p.alpha * flicker + boost) * (0.4 + 0.6 * cfg.codeIntensity));
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function applyVisualSettings() {
+      document.documentElement.style.setProperty('--glow', cfg.glowColor);
+      document.documentElement.style.setProperty('--scan-opacity', cfg.crtScanlines ? '0.34' : '0');
+      holoZone.style.display = cfg.crtScanlines ? 'block' : 'none';
+      hud.classList.toggle('hidden', !cfg.showLiveHud);
+    }
+
+    window.addEventListener('mousemove', e => {
+      mouseX = e.clientX / Math.max(1, w);
+      mouseY = e.clientY / Math.max(1, h);
+    }, { passive: true });
+
+    window.addEventListener('resize', resize);
+
+    // Lively Wallpaper API callbacks
+    function livelyPropertyListener(name, val) {
+      switch (name) {
+        case 'parallaxStrength':
+          cfg.parallaxStrength = Number(val) || 0;
+          break;
+        case 'codeIntensity':
+          cfg.codeIntensity = Math.max(0, Math.min(1, Number(val) / 100));
+          break;
+        case 'crtScanlines':
+          cfg.crtScanlines = Boolean(val);
+          applyVisualSettings();
+          break;
+        case 'glitchEffect':
+          cfg.glitchEffect = Boolean(val);
+          if (!cfg.glitchEffect) holoGlitch.classList.remove('active');
+          break;
+        case 'showLiveHud':
+          cfg.showLiveHud = Boolean(val);
+          applyVisualSettings();
+          break;
+        case 'particleCount':
+          cfg.particleCount = Number(val) || 0;
+          initParticles();
+          break;
+        case 'glowColor':
+          cfg.glowColor = String(val || '#39ff88');
+          applyVisualSettings();
+          break;
+      }
+    }
+
+    function livelyWallpaperPlaybackChanged(data) {
+      paused = Boolean(data && data.isPaused);
+      if (!paused && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      } else if (paused && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function livelySystemInformation(data) {
+      if (!data) return;
+      try {
+        const info = typeof data === 'string' ? JSON.parse(data) : data;
+        const cpu = info.CurrentCpu != null ? `CPU ${Math.round(info.CurrentCpu)}%` : null;
+        const ram = (info.CurrentRamAvail != null && info.TotalRam != null && info.TotalRam > 0)
+          ? `RAM ${Math.round(((info.TotalRam - info.CurrentRamAvail) / info.TotalRam) * 100)}%`
+          : null;
+        const parts = [cpu, ram].filter(Boolean);
+        if (parts.length) {
+          hudSys.textContent = ` | ${parts.join(' · ')}`;
+          hudSys.style.display = 'inline';
+        }
+      } catch {
+        // ignore telemetry parse errors
+      }
+    }
+
+    resize();
+    applyVisualSettings();
+    updateClock();
+    setInterval(updateClock, 1000);
+    scheduleGlitch();
+    rafId = requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

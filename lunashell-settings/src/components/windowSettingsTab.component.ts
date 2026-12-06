@@ -64,6 +64,15 @@ export class WindowSettingsTabComponent extends BaseComponent {
         if (!file) {
             return
         }
+        const localPath = (file as any).path as string | undefined
+        if (file.type.startsWith('video/') && localPath) {
+            this.zone.run(() => {
+                this.config.store.appearance.lunaWallpaper = localPath
+                this.config.save()
+            })
+            input.value = ''
+            return
+        }
         const reader = new FileReader()
         reader.onload = () => {
             if (typeof reader.result === 'string') {

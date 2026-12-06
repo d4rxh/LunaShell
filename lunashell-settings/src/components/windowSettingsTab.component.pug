@@ -15,6 +15,15 @@ h3.mb-3(translate) LunaShell Aesthetic
 
 .form-line
     .header
+        .title(translate) Live Wallpaper (Lain × Kali Wired)
+        .description(translate) Animated HTML5 code-stream & CRT hologram wallpaper behind translucent panes
+    toggle(
+        [(ngModel)]='config.store.appearance.lunaLiveWallpaper',
+        (ngModelChange)='saveConfiguration()',
+    )
+
+.form-line
+    .header
         .title(translate) CRT Scanlines
         .description(translate) Subtle horizontal scanline overlay
     toggle(
@@ -42,20 +51,20 @@ h3.mb-3(translate) LunaShell Aesthetic
 
 .form-line
     .header
-        .title(translate) Background Art / Wallpaper
-        .description(translate) Choose a local PNG/JPG/GIF image or paste an image URL
+        .title(translate) Custom Background Art / Video
+        .description(translate) Override with your own PNG/JPG/GIF/MP4/WebM or URL
     .d-flex.align-items-center.gap-2
         input(
             #wpFileInput,
             type='file',
-            accept='image/*',
+            accept='image/*,video/mp4,video/webm',
             hidden,
             (change)='onLunaWallpaperSelected($event)'
         )
         button.btn.btn-secondary.flex-shrink-0(
             type='button',
             (click)='wpFileInput.click()'
-        ) Browse Image...
+        ) Browse Image / Video...
         button.btn.btn-outline-danger.flex-shrink-0(
             *ngIf='config.store.appearance.lunaWallpaper',
             type='button',
